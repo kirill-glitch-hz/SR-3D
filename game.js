@@ -996,7 +996,8 @@ function frame(ts){
     if(state==='play') update(dt);
     else if(state==='menu') player.ang+=dt*.25;
     syncItems(); syncBots(); syncCamera(dt);
-    renderer.render(scene,camera);
+    try{ renderer.render(scene,camera); }
+    catch(_){ HAS3D=false; renderer=null; }
   }
   renderHUD();
   requestAnimationFrame(frame);

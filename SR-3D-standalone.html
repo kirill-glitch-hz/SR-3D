@@ -54,14 +54,14 @@ function angDiff(a,b){ let d=(a-b)%TAU; if(d>Math.PI)d-=TAU; if(d<-Math.PI)d+=TA
 
 function resize(){
   VW=window.innerWidth; VH=window.innerHeight;
-  const d=Math.min(window.devicePixelRatio||1,2);
+  const d=Math.min(window.devicePixelRatio||1,(typeof touchMode!=='undefined'&&touchMode)?1.25:1.75);
   hud.width=VW*d; hud.height=VH*d; ctx.setTransform(d,0,0,d,0,0);
   if(renderer){ renderer.setPixelRatio(d); renderer.setSize(VW,VH,false); }
   if(camera){ camera.aspect=VW/VH; camera.updateProjectionMatrix(); }
 }
 try{
   if(typeof THREE!=='undefined'){
-    renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true});
+    renderer=new THREE.WebGLRenderer({canvas:glc,antialias:!((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)),powerPreference:'high-performance'});
     scene=new THREE.Scene();
     scene.background=new THREE.Color(0x8fa0b5);
     scene.fog=new THREE.Fog(0x8fa0b5,350,1500);
@@ -615,6 +615,12 @@ function toggleFS(){
     else { const el=document.documentElement, f=el.requestFullscreen||el.webkitRequestFullscreen; if(f){ const r=f.call(el); if(r&&r.catch) r.catch(()=>{}); } }
   }catch(_){}
 }
+function isPortrait(){ return touchMode&&VH>VW; }
+function requestLandscape(){
+  try{
+    if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
+  }catch(_){ }
+}
 function doLook(dyaw,dpitch){ if(!player||state!=='play') return; player.ang+=dyaw; pitch=clamp(pitch-dpitch,-.7,.7); }
 function pressBtn(k){ if(k==='hit'&&player&&state==='play') attack(player); if(k==='pick') playerInteract(); if(k==='throw') playerThrow(); if(k==='wave') doShockwave(); if(k==='laser') doLaser(); if(k==='kick') doKick(); }
 function enterFS(){
@@ -648,8 +654,8 @@ hud.addEventListener('pointerdown',e=>{
   e.preventDefault();
   try{ hud.setPointerCapture(e.pointerId); }catch(_){}
   if(e.pointerType!=='mouse') touchMode=true;
-  if(fsHit(e.clientX,e.clientY)){ toggleFS(); return; }
-  if(state==='menu'){ start(); enterFS(); if(e.pointerType==='mouse') tryLock(); return; }
+  if(fsHit(e.clientX,e.clientY)){ toggleFS(); requestLandscape(); return; }
+  if(state==='menu'){ start(); enterFS(); requestLandscape(); if(e.pointerType==='mouse') tryLock(); return; }
   if(state==='over'){ if(performance.now()-lastOver>600) start(); return; }
   if(e.pointerType==='mouse'){
     if(document.pointerLockElement!==hud && !lockFailed){ tryLock(); return; }
@@ -999,6 +1005,7 @@ function overlay(title,lines){
 function renderHUD(){
   ctx.clearRect(0,0,VW,VH);
   if(!HAS3D){ overlay('Не удалось запустить 3D',['Браузер не смог загрузить графику (three.js).','Обнови страницу или открой в другом браузере.']); return; }
+  if(isPortrait()){ overlay('Поверни телефон', ['Игра работает только горизонтально','Поверни устройство боком','После поворота коснись экрана']); return; }
   if(state==='play'||state==='over') drawHUD();
   if(state==='play'&&touchMode) drawTouch();
   drawFS();
@@ -1015,7 +1022,7 @@ let last=0;
 function frame(ts){
   if(window.innerWidth!==VW||window.innerHeight!==VH) resize();
   const dt=Math.min(.05,(ts-last)/1000||0); last=ts;
-  if(HAS3D){
+  if(HAS3D&&!isPortrait()){
     if(state==='play') update(dt);
     else if(state==='menu') player.ang+=dt*.25;
     syncItems(); syncBots(); syncCamera(dt);

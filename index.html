@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="background-color" content="#111827">
+<meta name="description" content="SR-3D — динамичная 3D-игра от первого лица для браузера и Android.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>SR-3D</title>
+<meta name="claude:search" content="3D-игра от первого лица в браузере: бегаешь по школе, дерёшься кулаками, подбираешь стулья, парты и учебники, бьёшь ими и швыряешь в ботов, которые приходят волнами и тоже дерутся предметами. Экранный джойстик и кнопки для телефона, мышь и клавиатура для компьютера. Похожа на шутер-драку от первого лица.">
+<style>
+  :root{color-scheme:dark}
+  html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+  #hud{cursor:crosshair}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>

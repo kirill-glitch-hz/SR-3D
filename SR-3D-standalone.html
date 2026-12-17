@@ -47,6 +47,7 @@
 
 const glc=document.getElementById('gl'), hud=document.getElementById('hud'), ctx=hud.getContext('2d');
 let VW=800, VH=600, renderer=null, scene=null, camera=null, HAS3D=false;
+let touchMode=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
 const TAU=Math.PI*2;
@@ -591,7 +592,6 @@ function bossKilled(o){
    УПРАВЛЕНИЕ
    --------------------------------------------------------------- */
 const keys={}; const mouse={down:false};
-let touchMode=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 const stick={id:null,ox:0,oy:0,x:0,y:0,vx:0,vy:0};
 const look={id:null,x:0,y:0}; const tbtn={};
 const STICK_R=62; let lockFailed=false, dragLook=false;

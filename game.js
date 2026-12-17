@@ -44,8 +44,8 @@ try{
 window.addEventListener('resize',resize);
 function resizeLater(){ resize(); setTimeout(resize,120); setTimeout(resize,500); }
 window.addEventListener('orientationchange',resizeLater);
-document.addEventListener('fullscreenchange',resizeLater);
-document.addEventListener('webkitfullscreenchange',resizeLater);
+document.addEventListener('fullscreenchange',()=>{ resizeLater(); requestLandscape(); });
+document.addEventListener('webkitfullscreenchange',()=>{ resizeLater(); requestLandscape(); });
 if(window.visualViewport) window.visualViewport.addEventListener('resize',resize);
 resize();
 
@@ -579,14 +579,16 @@ function btnLayout(){
 function fsHit(x,y){ return Math.hypot(x-(VW-44),y-40)<=28; }
 function toggleFS(){
   try{
-    if(document.fullscreenElement||document.webkitFullscreenElement){ const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document); if(r&&r.catch) r.catch(()=>{}); }
-    else { const el=document.documentElement, f=el.requestFullscreen||el.webkitRequestFullscreen; if(f){ const r=f.call(el); if(r&&r.catch) r.catch(()=>{}); } }
-  }catch(_){}
+    if(document.fullscreenElement||document.webkitFullscreenElement){ const f=document.exitFullscreen||document.webkitExitFullscreen; if(f){ const r=f.call(document); if(r&&r.catch) r.catch(()=>{}); } }
+    else { const el=document.documentElement, f=el.requestFullscreen||el.webkitRequestFullscreen; if(f){ const r=f.call(el); if(r&&r.then) r.then(()=>requestLandscape()).catch(()=>{}); else requestLandscape(); } }
+  }catch(_){ }
 }
 function isPortrait(){ return touchMode&&VH>VW; }
 function requestLandscape(){
   try{
-    if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
+    if(!screen.orientation||!screen.orientation.lock) return;
+    const r=screen.orientation.lock('landscape-primary');
+    if(r&&r.catch) r.catch(()=>{ try{ const q=screen.orientation.lock('landscape'); if(q&&q.catch) q.catch(()=>{}); }catch(_){ } });
   }catch(_){ }
 }
 function doLook(dyaw,dpitch){ if(!player||state!=='play') return; player.ang+=dyaw; pitch=clamp(pitch-dpitch,-.7,.7); }
@@ -596,7 +598,7 @@ function enterFS(){
     if(document.fullscreenElement||document.webkitFullscreenElement) return;
     const el=document.documentElement, f=el.requestFullscreen||el.webkitRequestFullscreen; if(!f) return;
     const r=f.call(el);
-    if(r&&r.then) r.then(()=>{ try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }catch(_){} }).catch(()=>{});
+    if(r&&r.then) r.then(()=>requestLandscape()).catch(()=>{}); else requestLandscape();
   }catch(_){}
 }
 function tryLock(){ try{ const r=hud.requestPointerLock&&hud.requestPointerLock(); if(r&&r.catch) r.catch(()=>{lockFailed=true;}); }catch(_){ lockFailed=true; } }
